@@ -333,12 +333,10 @@ export default function AdminPage() {
                 variants={buttonVariants}
                 whileHover="hover"
                 whileTap="tap"
-                onClick={handleRefresh}
-                disabled={isLoadingData}
-                className="flex items-center gap-2 px-4 py-2.5 bg-blue-100 text-blue-700 rounded-xl font-medium hover:bg-blue-200 transition-colors disabled:opacity-50"
+                onClick={() => router.push('/admin/user')}
+                className="flex items-center gap-2 px-4 py-2.5 bg-blue-100 text-blue-700 rounded-xl font-medium hover:bg-blue-200 transition-colors"
               >
-                <RefreshCw className={`w-4 h-4 ${isLoadingData ? 'animate-spin' : ''}`} />
-                Refresh
+                View Users
               </motion.button>
 
               <motion.button
@@ -539,4 +537,3 @@ export default function AdminPage() {
   );
 }
 
-// Made with Bob
