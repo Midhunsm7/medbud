@@ -40,7 +40,7 @@ interface AppUser {
   avatar_url?: string;
 }
 
-type SortKey = 'full_name' | 'email' | 'created_at' | 'last_sign_in_at' | 'reminder_count';
+type SortKey = 'full_name' | 'email' | 'created_at' | 'reminder_count';
 type SortDir = 'asc' | 'desc';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -388,7 +388,6 @@ export default function AllUsersPage() {
                     { key: 'full_name', label: 'User' },
                     { key: 'email', label: 'Email' },
                     { key: 'created_at', label: 'Joined' },
-                    { key: 'last_sign_in_at', label: 'Last Active' },
                     { key: 'reminder_count', label: 'Reminders' },
                   ] as { key: SortKey; label: string }[]).map(({ key, label }) => (
                     <th key={key}
@@ -400,7 +399,6 @@ export default function AllUsersPage() {
                       </div>
                     </th>
                   ))}
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
                   <th className="px-5 py-3.5"></th>
                 </tr>
               </thead>
@@ -409,7 +407,7 @@ export default function AllUsersPage() {
                   {loading ? (
                     Array.from({ length: 8 }).map((_, i) => (
                       <tr key={i} className="animate-pulse">
-                        {Array.from({ length: 7 }).map((_, j) => (
+                        {Array.from({ length: 5 }).map((_, j) => (
                           <td key={j} className="px-5 py-4">
                             <div className="h-4 bg-gray-100 rounded w-3/4" />
                           </td>
@@ -418,78 +416,55 @@ export default function AllUsersPage() {
                     ))
                   ) : paginated.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-16 text-center text-gray-400">
+                      <td colSpan={5} className="px-5 py-16 text-center text-gray-400">
                         <Users className="w-10 h-10 mx-auto mb-3 opacity-30" />
                         <p className="text-sm">No users found</p>
                       </td>
                     </tr>
-                  ) : paginated.map(u => {
-                    const isRecent = u.last_sign_in_at && new Date(u.last_sign_in_at) > sevenDaysAgo;
-                    return (
-                      <motion.tr key={u.id}
-                        layout
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="hover:bg-indigo-50/40 transition-colors group">
-                        {/* User */}
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-3">
-                            <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${avatarColor(u.id)} flex items-center justify-center text-white text-sm font-bold shrink-0`}>
-                              {avatar(u.full_name, u.email)}
-                            </div>
-                            <span className="font-medium text-gray-900 text-sm truncate max-w-[120px]">
-                              {u.full_name || <span className="text-gray-400 italic">No name</span>}
-                            </span>
+                  ) : paginated.map(u => (
+                    <motion.tr key={u.id}
+                      layout
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="hover:bg-indigo-50/40 transition-colors group">
+                      {/* User */}
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${avatarColor(u.id)} flex items-center justify-center text-white text-sm font-bold shrink-0`}>
+                            {avatar(u.full_name, u.email)}
                           </div>
-                        </td>
-                        {/* Email */}
-                        <td className="px-5 py-3.5 text-sm text-gray-600 max-w-[180px] truncate">{u.email}</td>
-                        {/* Joined */}
-                        <td className="px-5 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                          {format(new Date(u.created_at), 'MMM d, yyyy')}
-                        </td>
-                        {/* Last active */}
-                        <td className="px-5 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                          {u.last_sign_in_at
-                            ? formatDistanceToNow(new Date(u.last_sign_in_at), { addSuffix: true })
-                            : <span className="text-gray-300">Never</span>}
-                        </td>
-                        {/* Reminders */}
-                        <td className="px-5 py-3.5">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                            (u.reminder_count || 0) > 0
-                              ? 'bg-indigo-100 text-indigo-700'
-                              : 'bg-gray-100 text-gray-400'
-                          }`}>
-                            {u.reminder_count || 0}
+                          <span className="font-medium text-gray-900 text-sm truncate max-w-[120px]">
+                            {u.full_name || <span className="text-gray-400 italic">No name</span>}
                           </span>
-                        </td>
-                        {/* Status */}
-                        <td className="px-5 py-3.5">
-                          {isRecent ? (
-                            <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                              Active
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1.5 text-xs font-medium text-gray-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-gray-300 inline-block" />
-                              Inactive
-                            </span>
-                          )}
-                        </td>
-                        {/* Actions */}
-                        <td className="px-5 py-3.5">
-                          <button
-                            onClick={() => setSelectedUser(u)}
-                            className="opacity-0 group-hover:opacity-100 transition p-1.5 rounded-lg bg-indigo-100 text-indigo-600 hover:bg-indigo-200">
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
+                        </div>
+                      </td>
+                      {/* Email */}
+                      <td className="px-5 py-3.5 text-sm text-gray-600 max-w-[180px] truncate">{u.email}</td>
+                      {/* Joined */}
+                      <td className="px-5 py-3.5 text-sm text-gray-500 whitespace-nowrap">
+                        {format(new Date(u.created_at), 'MMM d, yyyy')}
+                      </td>
+                      {/* Reminders */}
+                      <td className="px-5 py-3.5">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          (u.reminder_count || 0) > 0
+                            ? 'bg-indigo-100 text-indigo-700'
+                            : 'bg-gray-100 text-gray-400'
+                        }`}>
+                          {u.reminder_count || 0}
+                        </span>
+                      </td>
+                      {/* Actions */}
+                      <td className="px-5 py-3.5">
+                        <button
+                          onClick={() => setSelectedUser(u)}
+                          className="opacity-0 group-hover:opacity-100 transition p-1.5 rounded-lg bg-indigo-100 text-indigo-600 hover:bg-indigo-200">
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </motion.tr>
+                  ))}
                 </AnimatePresence>
               </tbody>
             </table>
