@@ -376,7 +376,6 @@ export default function AllUsersPage() {
                   {([
                     { key: 'full_name', label: 'User' },
                     { key: 'email', label: 'Email' },
-                    { key: 'created_at', label: 'Joined' },
                     { key: 'reminder_count', label: 'Reminders' },
                   ] as { key: SortKey; label: string }[]).map(({ key, label }) => (
                     <th key={key}
@@ -431,9 +430,7 @@ export default function AllUsersPage() {
                       {/* Email */}
                       <td className="px-5 py-3.5 text-sm text-gray-600 max-w-[180px] truncate">{u.email}</td>
                       {/* Joined */}
-                      <td className="px-5 py-3.5 text-sm text-gray-500 whitespace-nowrap">
-                        {format(new Date(u.created_at), 'MMM d, yyyy')}
-                      </td>
+
                       {/* Reminders */}
                       <td className="px-5 py-3.5">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
