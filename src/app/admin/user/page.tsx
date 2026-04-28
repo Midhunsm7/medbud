@@ -364,18 +364,7 @@ export default function AllUsersPage() {
               className="w-full pl-9 pr-4 py-2.5 rounded-xl border-2 border-gray-200 focus:border-indigo-400 focus:outline-none text-sm"
             />
           </div>
-          <div className="flex gap-2">
-            {(['all', 'active', 'inactive'] as const).map(f => (
-              <button key={f} onClick={() => { setFilterActive(f); setPage(1); }}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
-                  filterActive === f
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}>
-                {f.charAt(0).toUpperCase() + f.slice(1)}
-              </button>
-            ))}
-          </div>
+          
         </div>
 
         {/* Table */}
