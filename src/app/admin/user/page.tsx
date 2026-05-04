@@ -348,7 +348,6 @@ export default function AllUsersPage() {
         {/* Stats row */}
         <div className="flex flex-wrap gap-3 mb-8">
           <StatPill icon={Users} label="Total Users" value={users.length} color="bg-indigo-500" />
-          <StatPill icon={UserCheck} label="Active (7d)" value={activeThisWeek} color="bg-emerald-500" />
           <StatPill icon={Calendar} label="New This Week" value={newThisWeek} color="bg-purple-500" />
           <StatPill icon={Filter} label="Filtered" value={filtered.length} color="bg-amber-500" />
         </div>
