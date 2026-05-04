@@ -511,7 +511,6 @@ export default function AdminPage() {
                         <p className="text-sm text-gray-600 truncate">{activity.action}</p>
                       </div>
                       
-                      <div className="text-xs text-gray-500 whitespace-nowrap">{activity.time}</div>
                     </div>
                   </motion.div>
                 ))}
