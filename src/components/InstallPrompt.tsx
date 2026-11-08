@@ -3,69 +3,74 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, X } from 'lucide-react';
+import { usePwaInstall } from '@/hooks/usePwaInstall';
+
+const DISMISS_KEY = 'pwa-install-dismissed';
+const DISMISS_DAYS = 7;
+
+// "Not now" now expires after a week instead of hiding the prompt forever.
+// The old permanent value ('true') is treated as expired.
+function isDismissedRecently(): boolean {
+  try {
+    const raw = localStorage.getItem(DISMISS_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    if (!ts) {
+      localStorage.removeItem(DISMISS_KEY);
+      return false;
+    }
+    return Date.now() - ts < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
+
+function rememberDismissal() {
+  try {
+    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+  } catch {
+    /* storage unavailable - ignore */
+  }
+}
 
 export default function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const { canPrompt, isInstalled, isIOS, promptInstall } = usePwaInstall();
   const [showPrompt, setShowPrompt] = useState(false);
 
   useEffect(() => {
-    // Check if already installed
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      return;
-    }
+    if (isInstalled || isDismissedRecently()) return;
 
-    // Check if user dismissed the prompt before
-    const dismissed = localStorage.getItem('pwa-install-dismissed');
-    if (dismissed) {
-      return;
-    }
-
-    // Listen for the beforeinstallprompt event
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
+    if (canPrompt) {
       setShowPrompt(true);
-    };
-
-    window.addEventListener('beforeinstallprompt', handler);
-
-    // For iOS, show prompt after 3 seconds
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    if (isIOS && !dismissed) {
-      setTimeout(() => setShowPrompt(true), 3000);
+      return;
     }
 
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handler);
-    };
-  }, []);
+    // iOS never fires beforeinstallprompt, so show our banner after 3 seconds
+    if (isIOS) {
+      const timer = setTimeout(() => setShowPrompt(true), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [canPrompt, isInstalled, isIOS]);
 
   const handleInstall = async () => {
-    if (!deferredPrompt) {
-      // For iOS, show instructions
-      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
-        alert('To install this app:\n1. Tap the Share button\n2. Scroll down and tap "Add to Home Screen"');
-      }
+    if (canPrompt) {
+      const outcome = await promptInstall();
+      if (outcome === 'dismissed') rememberDismissal();
+      setShowPrompt(false);
       return;
     }
 
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    
-    if (outcome === 'accepted') {
-      console.log('User accepted the install prompt');
+    if (isIOS) {
+      alert('To install this app:\n1. Tap the Share button\n2. Scroll down and tap "Add to Home Screen"');
     }
-    
-    setDeferredPrompt(null);
-    setShowPrompt(false);
   };
 
   const handleDismiss = () => {
     setShowPrompt(false);
-    localStorage.setItem('pwa-install-dismissed', 'true');
+    rememberDismissal();
   };
 
-  if (!showPrompt) return null;
+  if (!showPrompt || isInstalled) return null;
 
   return (
     <AnimatePresence>
@@ -80,15 +85,13 @@ export default function InstallPrompt() {
             <div className="flex-shrink-0 p-2 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl">
               <Download className="w-6 h-6 text-white" />
             </div>
-            
+
             <div className="flex-1 min-w-0">
-              <h3 className="font-bold text-gray-900 mb-1">
-                Install MediReminder
-              </h3>
+              <h3 className="font-bold text-gray-900 mb-1">Install MediReminder</h3>
               <p className="text-sm text-gray-600 mb-3">
                 Install our app for quick access and offline support!
               </p>
-              
+
               <div className="flex gap-2">
                 <motion.button
                   whileHover={{ scale: 1.05 }}
@@ -108,9 +111,10 @@ export default function InstallPrompt() {
                 </motion.button>
               </div>
             </div>
-            
+
             <button
               onClick={handleDismiss}
+              aria-label="Dismiss"
               className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600 transition-colors"
             >
               <X className="w-5 h-5" />
@@ -121,5 +125,3 @@ export default function InstallPrompt() {
     </AnimatePresence>
   );
 }
-
-// Made with Bob

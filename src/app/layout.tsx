@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+// @ts-expect-error Next.js handles global CSS imports at build time.
 import './globals.css'
 import { Toaster } from 'react-hot-toast'
 import Navbar from '@/components/Navbar'
@@ -33,6 +34,23 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
+        {/* Capture the install event as early as possible so it is never missed */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.__pwaInstallEvent = null;
+              window.addEventListener('beforeinstallprompt', function (e) {
+                e.preventDefault();
+                window.__pwaInstallEvent = e;
+                window.dispatchEvent(new Event('pwa-install-available'));
+              });
+              window.addEventListener('appinstalled', function () {
+                window.__pwaInstallEvent = null;
+                window.dispatchEvent(new Event('pwa-installed'));
+              });
+            `,
+          }}
+        />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#3b82f6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

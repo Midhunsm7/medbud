@@ -16,6 +16,7 @@ import {
   Heart
 } from 'lucide-react';
 import { pageVariants, containerVariants, itemVariants, buttonVariants, floatingVariants } from '@/lib/animations';
+import InstallButton from '@/components/InstallButton';
 
 export default function Home() {
   const router = useRouter();
@@ -183,6 +184,8 @@ export default function Home() {
                 Admin Login
               </motion.button>
             </motion.div>
+
+            <InstallButton />
 
             {!notificationGranted && (
               <motion.div
@@ -372,4 +375,3 @@ export default function Home() {
     </motion.main>
   );
 }
-
